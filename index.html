@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="TRX Tracker">
 <meta name="theme-color" content="#f7f5f1">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="./icon-192.svg">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
@@ -191,7 +192,7 @@ main.wrap{padding-top:0}
   <div class="head-top">
     <div class="brand">TRX Tracker</div>
     <div class="head-actions">
-      <button class="install-btn" id="installBtn" type="button" aria-label="Add to Home Screen">+ Home</button>
+      <button class="install-btn" id="installBtn" type="button" aria-label="Install TRX Tracker" title="Install app">Install</button>
       <button class="fullscreen-btn" id="fullscreenBtn" type="button" hidden aria-label="Enter full screen" aria-pressed="false" title="Enter full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
       <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">◐</button>
     </div>
@@ -217,11 +218,12 @@ main.wrap{padding-top:0}
 
 <div class="modal-bg" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
   <div class="modal">
-    <h3 id="installTitle">Add to Home Screen</h3>
-    <p>Install this tracker to open it directly from your home screen without the browser address bar. Full-screen display is used when supported.</p>
+    <h3 id="installTitle">Install TRX Tracker</h3>
+    <p>Install once, then launch TRX Tracker from your home screen for full-screen workouts without the browser address bar.</p>
     <ol>
-      <li><strong>iPhone (Safari):</strong> Tap the <strong>Share</strong> icon (square with arrow) at the bottom, then tap <strong>Add to Home Screen</strong>.</li>
-      <li><strong>Android (Chrome):</strong> Tap the <strong>⋮ menu</strong> at the top right, then tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>
+      <li><strong>Android (Chrome):</strong> Tap the <strong>⋮ menu</strong>, then <strong>Add to Home screen</strong> → <strong>Install</strong> (or <strong>Install app</strong>).</li>
+      <li><strong>iPhone (Safari):</strong> Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</li>
+      <li>Close this browser tab and open the new TRX Tracker icon. Your workouts remain on this device.</li>
     </ol>
     <button class="modal-btn" id="closeInstall" type="button">Got it</button>
   </div>
@@ -362,16 +364,27 @@ window.addEventListener("appinstalled",()=>{
   if($("installBtn"))$("installBtn").style.display="none";
 });
 $("installBtn")?.addEventListener("click",async()=>{
-  if(deferredPrompt){
-    deferredPrompt.prompt();
-    try{await deferredPrompt.userChoice}catch(e){}
+  const prompt=deferredPrompt;
+  if(prompt){
     deferredPrompt=null;
-  }else{
-    $("installModal")?.classList.add("open");
+    try{
+      await prompt.prompt();
+      await prompt.userChoice;
+      return;
+    }catch(e){/* Fall back to browser installation instructions. */}
   }
+  $("installModal")?.classList.add("open");
+  $("closeInstall")?.focus();
 });
-$("closeInstall")?.addEventListener("click",()=>$("installModal")?.classList.remove("open"));
-$("installModal")?.addEventListener("click",e=>{if(e.target===$("installModal"))$("installModal").classList.remove("open")});
+function closeInstallModal(){
+  $("installModal")?.classList.remove("open");
+  $("installBtn")?.focus();
+}
+$("closeInstall")?.addEventListener("click",closeInstallModal);
+$("installModal")?.addEventListener("click",e=>{if(e.target===$("installModal"))closeInstallModal()});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("installModal")?.classList.contains("open"))closeInstallModal();
+});
 
 /* rest timer (60s / 90s / 120s) */
 let restSec=0,restDur=90,restTimer=null;
