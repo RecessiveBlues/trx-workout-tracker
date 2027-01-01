@@ -1,0 +1,29 @@
+{
+  "id": "./",
+  "name": "TRX Workout Tracker",
+  "short_name": "TRX Tracker",
+  "description": "Your illustrated TRX workout tracker.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "background_color": "#f7f5f1",
+  "theme_color": "#1858d9",
+  "icons": [
+    {
+      "src": "./icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
